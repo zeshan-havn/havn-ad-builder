@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Havn Club Ad Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f0;
+    color: #333;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Preview Panel ── */
+  .preview-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8e8e3;
+    padding: 20px;
+    position: relative;
+  }
+
+  .ad-container {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+
+  .ad-container.story { width: 400px; height: 711px; }
+  .ad-container.feed  { width: 500px; height: 500px; }
+
+  .ad-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center 35%;
+    background-color: #1a1a1a;
+  }
+
+  .ad-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+  }
+
+  .ad-content {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 8%;
+  }
+
+  /* Logo */
+  .ad-logo {
+    position: absolute;
+    text-align: center;
+  }
+
+  .ad-logo .logo-img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .ad-logo .logo-text-fallback {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 500;
+    color: #f8f7f2;
+    line-height: 1;
+  }
+
+  .ad-logo .logo-text-fallback .havn {
+    display: block;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+  }
+
+  .ad-logo .logo-text-fallback .club {
+    display: block;
+    font-style: italic;
+    font-size: 0.75em;
+    margin-top: -0.15em;
+  }
+
+  /* Hero text */
+  .ad-hero {
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    color: #f8f7f2;
+    text-align: center;
+    line-height: 1.0;
+    position: absolute;
+    width: 88%;
+    left: 6%;
+  }
+
+  /* Features row */
+  .ad-features {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 500;
+    color: #f8f7f2;
+    text-align: center;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    letter-spacing: 0.01em;
+    padding: 0 4%;
+  }
+
+  .ad-features .feature-col {
+    flex-shrink: 0;
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .ad-features .pipe-col {
+    opacity: 0.7;
+    flex-shrink: 0;
+    padding: 0 4px;
+  }
+
+  /* CTA */
+  .ad-cta {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    font-weight: 500;
+    color: #1a1a1a;
+    text-align: center;
+    position: absolute;
+    background: #f8f7f2;
+    border: none;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  /* Safe zone overlays */
+  .safe-zone {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+
+  .safe-zone.top {
+    top: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 200, 50, 0.12),
+      rgba(255, 200, 50, 0.12) 4px,
+      rgba(255, 200, 50, 0.04) 4px,
+      rgba(255, 200, 50, 0.04) 8px
+    );
+    border-bottom: 1.5px dashed rgba(255, 200, 50, 0.5);
+  }
+
+  .safe-zone.bottom {
+    bottom: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 200, 50, 0.12),
+      rgba(255, 200, 50, 0.12) 4px,
+      rgba(255, 200, 50, 0.04) 4px,
+      rgba(255, 200, 50, 0.04) 8px
+    );
+    border-top: 1.5px dashed rgba(255, 200, 50, 0.5);
+  }
+
+  .safe-zone-label {
+    position: absolute;
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(255, 200, 50, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    right: 8px;
+  }
+
+  .safe-zone.top .safe-zone-label { bottom: 4px; }
+  .safe-zone.bottom .safe-zone-label { top: 4px; }
+
+  .safe-zone.visible { display: block; }
+
+  .format-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+    z-index: 20;
+  }
+
+  /* ── Controls Panel ── */
+  .controls-panel {
+    width: 380px;
+    background: #fafaf8;
+    overflow-y: auto;
+    padding: 24px;
+    border-left: 1px solid #ddd;
+  }
+
+  .controls-panel h1 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #222;
+  }
+
+  .controls-panel .subtitle {
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 24px;
+  }
+
+  .control-group { margin-bottom: 16px; }
+
+  .control-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .control-group input[type="text"],
+  .control-group textarea,
+  .control-group select {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ccc;
+    color: #333;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  .control-group textarea {
+    resize: vertical;
+    min-height: 55px;
+  }
+
+  .control-group input[type="range"] { width: 100%; accent-color: #8B7355; }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .range-row input[type="range"] { flex: 1; }
+
+  .range-row .range-val {
+    font-size: 11px;
+    color: #666;
+    min-width: 35px;
+    text-align: right;
+  }
+
+  .control-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .control-row .control-group { flex: 1; }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #444;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: #f0f0eb; }
+
+  .btn.active {
+    background: #8B7355;
+    border-color: #8B7355;
+    color: #fff;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .toggle-row label {
+    font-size: 12px;
+    color: #555;
+    cursor: pointer;
+    margin-bottom: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  .toggle-row input[type="checkbox"] {
+    accent-color: #d4a853;
+    width: 16px;
+    height: 16px;
+  }
+
+  .export-btn {
+    width: 100%;
+    padding: 12px;
+    background: #8B7355;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+  }
+
+  .export-btn:hover { background: #A0865F; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 16px 0;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .color-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .color-input-row input[type="color"] {
+    width: 36px;
+    height: 30px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .color-input-row input[type="text"] { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- Preview -->
+<div class="preview-panel">
+  <div class="ad-container story" id="adContainer">
+    <div class="ad-bg" id="adBg"></div>
+    <div class="ad-overlay" id="adOverlay"></div>
+    <div class="ad-content" id="adContent">
+      <div class="ad-logo" id="adLogo">
+        <img class="logo-img" id="logoImg" src="logo-white.png" alt="Havn Club" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="logo-text-fallback" style="display:none;"><span class="havn">Havn</span><span class="club">Club</span></span>
+      </div>
+      <div class="ad-hero" id="adHero">Text based private chef service in San Diego</div>
+      <div class="ad-features" id="adFeatures">
+        <span class="feature-col" id="feat1">High Protein (50-70g)</span>
+        <span class="pipe-col">|</span>
+        <span class="feature-col" id="feat2">Glass Containers</span>
+        <span class="pipe-col">|</span>
+        <span class="feature-col" id="feat3">Seed Oil Free</span>
+      </div>
+      <div class="ad-cta" id="adCta">Join for free (~20 secs)</div>
+    </div>
+    <!-- Safe zones -->
+    <div class="safe-zone top" id="safeTop"><span class="safe-zone-label">Safe zone ~250px</span></div>
+    <div class="safe-zone bottom" id="safeBottom"><span class="safe-zone-label">Safe zone ~340px</span></div>
+    <div class="format-badge" id="formatBadge">Story 1080 x 1920</div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls-panel">
+  <h1>Havn Club Ad Builder</h1>
+  <p class="subtitle">Winning ad template system</p>
+
+  <!-- Format -->
+  <div class="btn-row">
+    <button class="btn active" id="btnStory" onclick="setFormat('story')">Story (9:16)</button>
+    <button class="btn" id="btnFeed" onclick="setFormat('feed')">Feed (1:1)</button>
+  </div>
+
+  <!-- Safe zone toggle -->
+  <div class="toggle-row">
+    <input type="checkbox" id="chkSafeZones" onchange="toggleSafeZones()">
+    <label for="chkSafeZones">Show Instagram safe zones</label>
+  </div>
+
+  <!-- Image -->
+  <div class="control-group">
+    <label>Background Image</label>
+    <select id="selImage" onchange="updateImage(); applyPersona(); if(typeof refreshIterationHistory==='function') refreshIterationHistory();">
+      <option value="">-- Select --</option>
+    </select>
+  </div>
+
+  <!-- Persona + city -->
+  <div class="control-row">
+    <div class="control-group">
+      <label>Persona Preset</label>
+      <select id="selPersona" onchange="applyPersona()">
+        <option value="">Custom</option>
+        <option value="operator">Operator</option>
+        <option value="purist">Purist</option>
+        <option value="status">Status</option>
+        <option value="performer">Performer</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>City</label>
+      <select id="selCity" onchange="applyPersona()">
+        <option value="San Diego">San Diego</option>
+        <option value="DC">DC</option>
+      </select>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title">Copy</div>
+
+  <div class="control-group">
+    <label>Hero Text</label>
+    <textarea id="inputHero" oninput="updateAd()">Text based private chef service in San Diego</textarea>
+  </div>
+
+  <div class="control-group">
+    <label>Feature 1</label>
+    <textarea id="inputFeat1" oninput="updateAd()" style="min-height:40px;">High Protein (50-70g)</textarea>
+  </div>
+  <div class="control-group">
+    <label>Feature 2</label>
+    <textarea id="inputFeat2" oninput="updateAd()" style="min-height:40px;">Glass Containers</textarea>
+  </div>
+  <div class="control-group">
+    <label>Feature 3</label>
+    <textarea id="inputFeat3" oninput="updateAd()" style="min-height:40px;">Seed Oil Free</textarea>
+  </div>
+
+  <div class="control-group">
+    <label>CTA Text</label>
+    <input type="text" id="inputCta" value="Join for free (~20 secs)" oninput="updateAd()">
+  </div>
+
+  <hr class="divider">
+  <div class="section-title">Layout</div>
+
+  <div class="control-group">
+    <label>Logo Y Position</label>
+    <div class="range-row">
+      <input type="range" id="posLogo" min="1" max="25" value="7" oninput="updateAd()">
+      <span class="range-val" id="valPosLogo">7%</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Hero Y Position</label>
+    <div class="range-row">
+      <input type="range" id="posHero" min="8" max="60" value="16" oninput="updateAd()">
+      <span class="range-val" id="valPosHero">16%</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Features Y Position</label>
+    <div class="range-row">
+      <input type="range" id="posFeatures" min="30" max="90" value="55" oninput="updateAd()">
+      <span class="range-val" id="valPosFeatures">55%</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>CTA Y Position</label>
+    <div class="range-row">
+      <input type="range" id="posCta" min="40" max="90" value="78" oninput="updateAd()">
+      <span class="range-val" id="valPosCta">78%</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title">Sizes</div>
+
+  <div class="control-group">
+    <label>Logo Size</label>
+    <div class="range-row">
+      <input type="range" id="sizeLogo" min="14" max="70" value="26" oninput="updateAd()">
+      <span class="range-val" id="valSizeLogo">26</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Hero Size</label>
+    <div class="range-row">
+      <input type="range" id="sizeHero" min="20" max="80" value="48" oninput="updateAd()">
+      <span class="range-val" id="valSizeHero">48</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Hero Line Spacing</label>
+    <div class="range-row">
+      <input type="range" id="heroLineSpacing" min="80" max="150" value="100" oninput="updateAd()">
+      <span class="range-val" id="valHeroLineSpacing">100%</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Features Size</label>
+    <div class="range-row">
+      <input type="range" id="sizeFeatures" min="8" max="24" value="12" oninput="updateAd()">
+      <span class="range-val" id="valSizeFeatures">15</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Features Spacing</label>
+    <div class="range-row">
+      <input type="range" id="featureSpacing" min="0" max="40" value="12" oninput="updateAd()">
+      <span class="range-val" id="valFeatureSpacing">12</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>CTA Size</label>
+    <div class="range-row">
+      <input type="range" id="sizeCta" min="8" max="24" value="11" oninput="updateAd()">
+      <span class="range-val" id="valSizeCta">13</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title">Style</div>
+
+  <div class="control-group">
+    <label>Image Vertical Focus</label>
+    <div class="range-row">
+      <input type="range" id="bgPosY" min="0" max="100" value="35" oninput="updateAd()">
+      <span class="range-val" id="valBgPosY">35%</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Overlay Darkness</label>
+    <div class="range-row">
+      <input type="range" id="overlayOpacity" min="0" max="80" value="42" oninput="updateAd()">
+      <span class="range-val" id="valOverlay">42%</span>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Text Color</label>
+    <div class="color-input-row">
+      <input type="color" id="colorText" value="#f8f7f2" oninput="updateAd()">
+      <input type="text" id="colorTextHex" value="#f8f7f2" oninput="syncColor('text')" placeholder="#f8f7f2">
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>CTA Button Color</label>
+    <div class="color-input-row">
+      <input type="color" id="colorCtaBg" value="#f8f7f2" oninput="updateAd()">
+      <input type="text" id="colorCtaBgHex" value="#f8f7f2" oninput="syncColor('ctaBg')" placeholder="#f8f7f2">
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>CTA Text Color</label>
+    <div class="color-input-row">
+      <input type="color" id="colorCtaText" value="#1a1a1a" oninput="updateAd()">
+      <input type="text" id="colorCtaTextHex" value="#1a1a1a" oninput="syncColor('ctaText')" placeholder="#1a1a1a">
+    </div>
+  </div>
+
+  <hr class="divider">
+  <button class="export-btn" id="exportBtn" onclick="exportAdImage()">⬇ Download Ad (1080px)</button>
+  <div id="exportStatus" style="color:#777; font-size:12px; text-align:center; margin-top:6px; display:none;"></div>
+
+
+  <!-- GPT-5.1 Iteration History Panel -->
+<style>
+  #iteration-history-panel {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-top: 18px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+  }
+  #iteration-history-panel * { box-sizing: border-box; }
+  #ih-toggle-btn {
+    width: 100%;
+    background: #f5f5f0;
+    color: #333;
+    border: none;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+  }
+  #ih-toggle-btn:hover { background: #eee; }
+  #ih-toggle-btn .ih-arrow {
+    display: inline-block;
+    transition: transform 0.3s;
+    font-size: 12px;
+    color: #8B7355;
+  }
+  #ih-toggle-btn .ih-arrow.open { transform: rotate(180deg); }
+  #ih-toggle-btn .ih-badge {
+    background: #8B7355;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 10px;
+    font-weight: 500;
+  }
+  #ih-content { display: none; padding: 0; }
+  #ih-content.open { display: block; }
+
+  /* Summary Stats Row */
+  .ih-stats-row {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f9f9f6;
+    border-bottom: 1px solid #ddd;
+  }
+  .ih-stat-box {
+    flex: 1;
+    text-align: center;
+    padding: 8px 6px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+  }
+  .ih-stat-box .ih-stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: #8B7355;
+  }
+  .ih-stat-box .ih-stat-label {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* Summary Table */
+  .ih-table-wrap { padding: 0; }
+  .ih-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .ih-table thead th {
+    background: #f5f5f0;
+    color: #666;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .ih-table thead th:last-child,
+  .ih-table thead th:nth-child(3),
+  .ih-table thead th:nth-child(4) { text-align: center; }
+  .ih-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid #eee;
+  }
+  .ih-table tbody tr:hover { background: #f9f9f6; }
+  .ih-table tbody tr.ih-row-expanded { background: #f5f5f0; }
+  .ih-table tbody td {
+    padding: 10px 12px;
+    color: #333;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .ih-table tbody td:last-child,
+  .ih-table tbody td:nth-child(3),
+  .ih-table tbody td:nth-child(4) { text-align: center; }
+
+  /* Score badge */
+  .ih-score-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    min-width: 38px;
+    text-align: center;
+  }
+  .ih-score-green { background: rgba(76,175,80,0.2); color: #66bb6a; }
+  .ih-score-yellow { background: rgba(255,193,7,0.2); color: #ffc107; }
+  .ih-score-red { background: rgba(244,67,54,0.2); color: #ef5350; }
+
+  /* Rank badge */
+  .ih-rank {
+    font-weight: 700;
+    color: #8B7355;
+    font-size: 13px;
+  }
+  .ih-rank-1 { color: #FFD700; }
+  .ih-rank-2 { color: #C0C0C0; }
+  .ih-rank-3 { color: #CD7F32; }
+
+  /* Persona/format tags */
+  .ih-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-right: 4px;
+  }
+  .ih-tag-operator { background: rgba(33,150,243,0.15); color: #42a5f5; }
+  .ih-tag-purist { background: rgba(76,175,80,0.15); color: #66bb6a; }
+  .ih-tag-status { background: rgba(156,39,176,0.15); color: #ba68c8; }
+  .ih-tag-performer { background: rgba(255,152,0,0.15); color: #ffa726; }
+  .ih-tag-story { background: rgba(139,115,85,0.15); color: #8B7355; }
+  .ih-tag-feed { background: rgba(139,115,85,0.15); color: #a08660; }
+
+  /* Pass/fail badge */
+  .ih-pass { color: #66bb6a; font-size: 12px; }
+  .ih-fail { color: #ef5350; font-size: 12px; }
+
+  /* Detail panel (expanded row) */
+  .ih-detail-row td { padding: 0 !important; }
+  .ih-detail-panel {
+    background: #f9f9f6;
+    border-top: 1px solid #ddd;
+    padding: 16px;
+  }
+
+  /* Score progression bar */
+  .ih-progression {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 56px;
+    padding: 8px 0 0 0;
+    margin-bottom: 14px;
+  }
+  .ih-prog-bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    min-width: 12px;
+    transition: height 0.3s;
+    cursor: default;
+  }
+  .ih-prog-bar .ih-prog-tip {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+    white-space: nowrap;
+  }
+  .ih-prog-bar .ih-prog-iter {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #666;
+  }
+  .ih-prog-label {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Score breakdown grid */
+  .ih-breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ih-breakdown-cell {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .ih-breakdown-cell .ih-bd-label {
+    font-size: 9px;
+    color: #777;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .ih-breakdown-cell .ih-bd-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    margin-top: 1px;
+  }
+  .ih-breakdown-cell .ih-bd-max {
+    font-size: 9px;
+    color: #888;
+  }
+
+  /* Iteration accordion */
+  .ih-iter-list { margin-top: 10px; }
+  .ih-iter-item {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .ih-iter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ih-iter-header:hover { background: #f5f5f0; }
+  .ih-iter-header .ih-iter-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ih-iter-header .ih-iter-num {
+    font-size: 11px;
+    color: #888;
+    font-weight: 600;
+    min-width: 20px;
+  }
+  .ih-iter-header .ih-iter-arrow {
+    color: #8B7355;
+    font-size: 10px;
+    transition: transform 0.2s;
+  }
+  .ih-iter-header .ih-iter-arrow.open { transform: rotate(90deg); }
+  .ih-iter-body {
+    display: none;
+    padding: 12px 14px;
+    border-top: 1px solid #ddd;
+    background: #f9f9f6;
+  }
+  .ih-iter-body.open { display: block; }
+
+  /* Iter detail sections */
+  .ih-iter-section {
+    margin-bottom: 12px;
+  }
+  .ih-iter-section:last-child { margin-bottom: 0; }
+  .ih-iter-section-title {
+    font-size: 10px;
+    color: #8B7355;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .ih-iter-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .ih-iter-section ul li {
+    font-size: 12px;
+    color: #555;
+    padding: 3px 0;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .ih-iter-section ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #aaa;
+  }
+  .ih-iter-section ul.ih-risks li::before { background: #ef5350; }
+  .ih-iter-section ul.ih-improvements li::before { background: #66bb6a; }
+
+  /* Changes table */
+  .ih-changes-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .ih-changes-tbl td {
+    padding: 4px 8px;
+    border-bottom: 1px solid #eee;
+    color: #444;
+    vertical-align: top;
+  }
+  .ih-changes-tbl td:first-child {
+    color: #8B7355;
+    font-weight: 600;
+    width: 90px;
+    white-space: nowrap;
+  }
+  .ih-changes-tbl td:nth-child(2) {
+    color: #777;
+    font-style: italic;
+  }
+  .ih-changes-tbl .ih-change-arrow {
+    color: #999;
+    padding: 4px;
+    text-align: center;
+    width: 24px;
+  }
+
+  /* Scrollable detail */
+  .ih-table-scroll {
+    max-height: 500px;
+    overflow-y: auto;
+  }
+  .ih-table-scroll::-webkit-scrollbar { width: 6px; }
+  .ih-table-scroll::-webkit-scrollbar-track { background: #f5f5f0; }
+  .ih-table-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+  .ih-table-scroll::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+  /* Iteration image preview */
+  .ih-iter-image-container {
+    margin: 10px 0;
+    text-align: center;
+    background: #f5f5f0;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #ddd;
+  }
+  .ih-iter-image-container img {
+    max-width: 100%;
+    max-height: 400px;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .ih-iter-image-label {
+    font-size: 10px;
+    color: #666;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* No data state */
+  .ih-no-data {
+    padding: 30px 20px;
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .ih-no-data code {
+    background: #f0f0eb;
+    color: #8B7355;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+
+  /* Creative selector in iteration panel */
+  .ih-creative-label {
+    padding: 10px 16px;
+    background: #f5f5f0;
+    border-bottom: 1px solid #ddd;
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ih-creative-label strong {
+    color: #8B7355;
+    font-weight: 600;
+  }
+  .ih-creative-score {
+    margin-left: auto;
+    font-weight: 700;
+  }
+
+  /* Preset indicator badge */
+  .preset-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .preset-indicator.optimized {
+    background: rgba(76,175,80,0.15);
+    color: #66bb6a;
+  }
+  .preset-indicator.baseline {
+    background: rgba(139,115,85,0.15);
+    color: #8B7355;
+  }
+  .preset-indicator.session-edit {
+    background: rgba(33,150,243,0.15);
+    color: #42a5f5;
+  }
+</style>
+
+<section id="iteration-history-panel">
+  <button id="ih-toggle-btn" onclick="toggleIterationPanel()">
+    <span style="display:flex;align-items:center;">
+      <span style="color:#8B7355;margin-right:8px;">&#9881;</span>
+      Iteration History
+      <span class="ih-badge" id="ih-count-badge">—</span>
+    </span>
+    <span class="ih-arrow" id="ih-arrow">&#9660;</span>
+  </button>
+  <div id="ih-content">
+    <div class="ih-creative-label" id="ih-creative-label"></div>
+    <div class="ih-stats-row" id="ih-stats-row"></div>
+    <div id="ih-iteration-list"></div>
+  </div>
+</section>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ITERATION HISTORY PANEL — Per-Creative View
+// Shows iterations for the currently selected creative only.
+// Each iteration shows score + image preview on click.
+// ═══════════════════════════════════════════════════════
+(function() {
+  // Cache: keyed by image filename (without .png)
+  const ihCache = {};
+  let ihCurrentData = null;
+  let ihPanelOpen = false;
+
+  function scoreClass(s) {
+    if (s >= 95) return 'ih-score-green';
+    if (s >= 85) return 'ih-score-yellow';
+    return 'ih-score-red';
+  }
+  function scoreColor(s) {
+    if (s >= 95) return '#66bb6a';
+    if (s >= 85) return '#ffc107';
+    return '#ef5350';
+  }
+  function scoreBg(s) {
+    if (s >= 95) return 'rgba(76,175,80,0.35)';
+    if (s >= 85) return 'rgba(255,193,7,0.35)';
+    return 'rgba(244,67,54,0.35)';
+  }
+
+  // v4 rubric category names (layout & sizing focus)
+  const scoreCategoryNames = {
+    A1: 'Text-Image Placement',
+    A2: 'Vertical Spacing',
+    B1: 'Hero Size',
+    B2: 'Pills Size',
+    B3: 'CTA & Logo Size',
+    C1: 'Overlay Darkness',
+    C2: 'Background Framing',
+    D1: 'Premium Feel'
+  };
+  const scoreCategoryMax = {
+    A1: 20, A2: 20,
+    B1: 12, B2: 8, B3: 10,
+    C1: 12, C2: 8,
+    D1: 10
+  };
+
+  // Find iteration result for current creative
+  function findCreativeResult(data, persona, format, city) {
+    if (!data || !data.results) return null;
+    return data.results.find(r =>
+      r.persona === persona && r.format === format && r.city === city
+    ) || null;
+  }
+
+  // Load iteration data for a specific image
+  async function loadDataForImage(imageFile) {
+    const imageKey = imageFile.replace('.png', '');
+    if (ihCache[imageKey]) return ihCache[imageKey];
+
+    // Try per-image file first, then fall back to main file
+    const paths = [
+      `iteration-results/${imageKey}.json`,
+      'iteration-results.json'
+    ];
+
+    for (const p of paths) {
+      try {
+        const resp = await fetch(p);
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        // Only use if image matches
+        if (data.image === imageFile) {
+          ihCache[imageKey] = data;
+          return data;
+        }
+      } catch (e) { /* continue */ }
+    }
+    return null;
+  }
+
+  // Build the iteration image path
+  function iterImagePath(persona, format, city, iteration) {
+    const cityShort = city === 'San Diego' ? 'SD' : city;
+    return `Iteration Exports/${persona}-${format}-${cityShort}-iter${iteration}.png`;
+  }
+
+  // Main render: shows iterations for one specific creative
+  function renderCreativeHistory(result, image) {
+    const labelEl = document.getElementById('ih-creative-label');
+    const statsEl = document.getElementById('ih-stats-row');
+    const listEl = document.getElementById('ih-iteration-list');
+
+    if (!result) {
+      labelEl.innerHTML = '';
+      statsEl.innerHTML = '';
+      listEl.innerHTML = `
+        <div class="ih-no-data">
+          No iteration data for this creative yet.<br>
+          Run <code>node iterate-creatives.js "${image}"</code> to generate.
+        </div>`;
+      document.getElementById('ih-count-badge').textContent = 'No data';
+      return;
+    }
+
+    const history = result.history;
+    const bestIter = history.reduce((best, h) => h.score > best.score ? h : best, history[0]);
+
+    // Creative label
+    labelEl.innerHTML = `
+      <span class="ih-tag ih-tag-${result.persona}">${result.persona}</span>
+      <span class="ih-tag ih-tag-${result.format}">${result.format}</span>
+      <span style="color:#777;">${result.city}</span>
+      <span style="color:#999;margin-left:4px;">•</span>
+      <span style="color:#666;margin-left:4px;">${image.replace('.png','').replace(/-/g,' ')}</span>
+      <span class="ih-creative-score">
+        <span class="ih-score-badge ${scoreClass(result.bestScore)}">${result.bestScore}</span>
+      </span>
+    `;
+
+    // Stats row
+    const scoreRange = history.length > 1
+      ? `${Math.min(...history.map(h=>h.score))} → ${Math.max(...history.map(h=>h.score))}`
+      : `${history[0].score}`;
+    statsEl.innerHTML = `
+      <div class="ih-stat-box">
+        <div class="ih-stat-val">${result.bestScore}</div>
+        <div class="ih-stat-label">Best Score</div>
+      </div>
+      <div class="ih-stat-box">
+        <div class="ih-stat-val">${result.totalIterations}</div>
+        <div class="ih-stat-label">Iterations</div>
+      </div>
+      <div class="ih-stat-box">
+        <div class="ih-stat-val">${scoreRange}</div>
+        <div class="ih-stat-label">Score Range</div>
+      </div>
+      <div class="ih-stat-box">
+        <div class="ih-stat-val">${result.passed ? '✓ Pass' : '✗ Fail'}</div>
+        <div class="ih-stat-label">Status</div>
+      </div>
+    `;
+
+    // Badge
+    document.getElementById('ih-count-badge').textContent = `${result.totalIterations} iters`;
+
+    // Iteration list — each iteration is a row with score on the right
+    let html = '<div class="ih-iter-list">';
+    history.forEach((h, hi) => {
+      const isBest = h.score === bestIter.score && h.iteration === bestIter.iteration;
+      const bestBorder = isBest ? 'border-left: 3px solid #8B7355;' : 'border-left: 3px solid transparent;';
+      const bestLabel = isBest ? '<span style="color:#8B7355;font-size:10px;margin-left:6px;">★ BEST</span>' : '';
+      const changeFields = h.changes ? Object.entries(h.changes).filter(([k, v]) => v !== null) : [];
+
+      html += `
+        <div class="ih-iter-item" style="${bestBorder}">
+          <div class="ih-iter-header" onclick="window._ihToggleIter('ih-ci-${hi}');">
+            <div class="ih-iter-left">
+              <span class="ih-iter-arrow" id="ih-ci-${hi}-arrow">&#9654;</span>
+              <span class="ih-iter-num">Iteration ${h.iteration}</span>
+              ${bestLabel}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="color:#888;font-size:11px;">${changeFields.length} changes</span>
+              <span class="ih-score-badge ${scoreClass(h.score)}" style="font-size:12px;padding:2px 8px;">${h.score}</span>
+            </div>
+          </div>
+          <div class="ih-iter-body" id="ih-ci-${hi}-body">`;
+
+      // Image preview
+      const imgSrc = iterImagePath(result.persona, result.format, result.city, h.iteration);
+      html += `
+            <div class="ih-iter-image-container">
+              <img src="${imgSrc}" alt="Iteration ${h.iteration}" loading="lazy"
+                   onerror="this.parentElement.innerHTML='<div style=\\'color:#888;font-size:11px;padding:20px;\\'>Image not available</div>';">
+              <div class="ih-iter-image-label">Iteration ${h.iteration} — Score ${h.score}/100</div>
+            </div>`;
+
+      // Score breakdown
+      if (h.scores) {
+        const cells = Object.entries(h.scores).map(([k, v]) => {
+          const max = scoreCategoryMax[k] || 10;
+          const pct = (v / max) * 100;
+          const c = pct >= 90 ? '#66bb6a' : pct >= 70 ? '#ffc107' : '#ef5350';
+          const name = scoreCategoryNames[k] || k;
+          return `<span style="display:inline-block;margin-right:10px;margin-bottom:4px;font-size:11px;">
+            <span style="color:#777;">${name}:</span>
+            <span style="color:${c};font-weight:600;">${v}</span><span style="color:#888;">/${max}</span>
+          </span>`;
+        }).join('');
+        html += `<div style="margin:8px 0;">${cells}</div>`;
+      }
+
+      // Changes
+      if (changeFields.length > 0) {
+        let rows = '';
+        changeFields.forEach(([k, v]) => {
+          const displayVal = typeof v === 'string' ? v.replace(/\n/g, ' / ') : v;
+          rows += `<tr><td>${k}</td><td class="ih-change-arrow">&rarr;</td><td>${displayVal}</td></tr>`;
+        });
+        html += `
+            <div class="ih-iter-section">
+              <div class="ih-iter-section-title">Suggested Changes</div>
+              <table class="ih-changes-tbl">${rows}</table>
+            </div>`;
+      }
+
+      // Risks
+      const risksItems = (h.risks || []).map(r => `<li>${r}</li>`).join('');
+      if (risksItems) {
+        html += `
+            <div class="ih-iter-section">
+              <div class="ih-iter-section-title">Top Risks</div>
+              <ul class="ih-risks">${risksItems}</ul>
+            </div>`;
+      }
+
+      // Improvements
+      const improvItems = (h.improvements || []).map(r => `<li>${r}</li>`).join('');
+      if (improvItems) {
+        html += `
+            <div class="ih-iter-section">
+              <div class="ih-iter-section-title">Improvement Plan</div>
+              <ul class="ih-improvements">${improvItems}</ul>
+            </div>`;
+      }
+
+      html += `
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    listEl.innerHTML = html;
+  }
+
+  // Toggle iteration body open/closed
+  window._ihToggleIter = function(id) {
+    const body = document.getElementById(id + '-body');
+    const arrow = document.getElementById(id + '-arrow');
+    if (!body) return;
+    if (body.classList.contains('open')) {
+      body.classList.remove('open');
+      arrow.classList.remove('open');
+    } else {
+      body.classList.add('open');
+      arrow.classList.add('open');
+    }
+  };
+
+  // Toggle panel open/closed
+  window.toggleIterationPanel = function() {
+    const content = document.getElementById('ih-content');
+    const arrow = document.getElementById('ih-arrow');
+    if (content.classList.contains('open')) {
+      content.classList.remove('open');
+      arrow.classList.remove('open');
+      ihPanelOpen = false;
+    } else {
+      content.classList.add('open');
+      arrow.classList.add('open');
+      ihPanelOpen = true;
+      window.refreshIterationHistory();
+    }
+  };
+
+  // Called by main script whenever dropdowns change
+  window.refreshIterationHistory = async function() {
+    if (!ihPanelOpen) return;
+
+    const image = document.getElementById('selImage').value;
+    const persona = document.getElementById('selPersona').value;
+    const city = document.getElementById('selCity').value;
+    const format = typeof currentFormat !== 'undefined' ? currentFormat : 'story';
+
+    if (!image || !persona) {
+      document.getElementById('ih-creative-label').innerHTML = '';
+      document.getElementById('ih-stats-row').innerHTML = '';
+      document.getElementById('ih-iteration-list').innerHTML =
+        '<div class="ih-no-data">Select an image and persona to see iteration history.</div>';
+      document.getElementById('ih-count-badge').textContent = '—';
+      return;
+    }
+
+    const data = await loadDataForImage(image);
+    const result = findCreativeResult(data, persona, format, city);
+    renderCreativeHistory(result, image);
+  };
+})();
+</script>
+</div>
+
+<script>
+  // ═══════════════════════════════════════════════════════
+  // IMAGE LIST
+  // ═══════════════════════════════════════════════════════
+  const images = [
+    'red-shopping-cart-concrete.png',
+    'chess-board-dark.png',
+    'green-booth-wine-glasses.png',
+    'rimowa-suitcase-concrete.png',
+    'vintage-green-car-tray.png',
+    'black-wire-cooling-racks.png',
+    'equinox-gym-table-dark.png',
+    'equinox-gym-table-dark-2.png',
+    'marble-counter-steak-overhead.png',
+    'pampas-grass-wood-table.png',
+    'dark-counter-mug-moody.png',
+    'marble-chicken-glass-minimal.png',
+    'marble-chicken-cutlery-napkin.png',
+    'beige-surface-eucalyptus.png',
+    'cream-surface-book-glass.png',
+    'stone-surface-salmon-overhead.png',
+    'travertine-surface-steak-glass.png',
+    'travertine-steak-glass-overhead.png',
+    'marble-salmon-beets-bowl.png',
+    'red-velvet-chair-newspaper.png',
+    'restaurant-booth-red-leather.png',
+    'dark-surface-napkin-spoon.png',
+    'marble-counter-minimal.png',
+  ];
+  const imageDir = 'Ad Backgrounds with meals';
+
+  const selImage = document.getElementById('selImage');
+  images.forEach(img => {
+    const opt = document.createElement('option');
+    opt.value = img;
+    opt.textContent = img.replace('.png', '').replace(/-/g, ' ');
+    selImage.appendChild(opt);
+  });
+
+  // ═══════════════════════════════════════════════════════
+  // PER-IMAGE CREATIVE PRESETS
+  // Loaded from creative-presets.json (generated by sync-presets.js)
+  // Falls back to baseline persona presets if no per-image data exists
+  // ═══════════════════════════════════════════════════════
+  let creativePresets = null;
+
+  async function loadCreativePresets() {
+    try {
+      const resp = await fetch('creative-presets.json');
+      creativePresets = await resp.json();
+      console.log('✅ Loaded creative presets for', Object.keys(creativePresets.images).length, 'images');
+    } catch (e) {
+      console.warn('⚠ Could not load creative-presets.json, using baseline presets');
+      creativePresets = { images: {} };
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // BASELINE PERSONA PRESETS (fallback when no per-image data)
+  // ═══════════════════════════════════════════════════════
+  const personas = {
+    operator: {
+      story: {
+        hero: (city) => city === 'DC'
+          ? `Private chef dinners\nby text in DC`
+          : `Dinner handled by text.\nNo subscription.`,
+        feat1: 'Text Based\nOrdering', feat2: 'Glass\nContainers', feat3: 'Order Only\nWhen You Need',
+        cta: 'Join free in ~20 sec',
+        posLogo: 4, posHero: 15, posFeatures: 60, posCta: 73,
+        sizeHero: 'auto', sizeLogo: 34, sizeFeatures: 17, sizeCta: 15, overlay: 46,
+      },
+      feed: {
+        hero: (city) => city === 'DC'
+          ? `Private chef by text.\nWe handle DC dinners.`
+          : `Private chef by text.\nDinner's handled.`,
+        feat1: 'Text Based\nOrdering', feat2: 'Delivered\nin Glass', feat3: 'No Subscription\nRequired',
+        cta: 'Join free (~20 sec)',
+        posLogo: 3, posHero: 22, posFeatures: 68, posCta: 82,
+        sizeHero: 'auto', sizeLogo: 24, sizeFeatures: 19, sizeCta: 17, overlay: 54,
+      },
+    },
+    purist: {
+      story: {
+        hero: (city) => `Seed oil free meals in glass.\nDelivered to your door.`,
+        feat1: 'Text Based\nOrdering', feat2: 'Clean\nIngredients', feat3: 'Served\nin Glass',
+        cta: 'Join free (~20 sec)',
+        posLogo: 4, posHero: 15, posFeatures: 60, posCta: 73,
+        sizeHero: 'auto', sizeLogo: 34, sizeFeatures: 17, sizeCta: 15, overlay: 46,
+      },
+      feed: {
+        hero: (city) => `Seed oil free meals.\nServed only in glass.`,
+        feat1: 'Text Based\nOrdering', feat2: 'Served\nin Glass', feat3: 'Clean\nIngredients',
+        cta: 'Join free (~20 sec)',
+        posLogo: 3, posHero: 22, posFeatures: 68, posCta: 82,
+        sizeHero: 'auto', sizeLogo: 24, sizeFeatures: 19, sizeCta: 17, overlay: 54,
+      },
+    },
+    status: {
+      story: {
+        hero: (city) => city === 'DC'
+          ? `DC's private chef\nconcierge meal club`
+          : `${city}'s private chef\nmeal club`,
+        feat1: 'Private Chef\nBy Text', feat2: 'Glass\nContainers', feat3: 'Chef Curated\nMenus',
+        cta: 'Join the club (~20 sec)',
+        posLogo: 4, posHero: 15, posFeatures: 60, posCta: 73,
+        sizeHero: 'auto', sizeLogo: 34, sizeFeatures: 17, sizeCta: 15, overlay: 46,
+      },
+      feed: {
+        hero: (city) => city === 'DC'
+          ? `DC's private chef\nconcierge club`
+          : `Your private chef\nin ${city}`,
+        feat1: 'Text Your\nPrivate Chef', feat2: 'Glass\nContainers', feat3: 'Chef Curated\nMenus',
+        cta: 'Join the club (~20 sec)',
+        posLogo: 3, posHero: 22, posFeatures: 68, posCta: 82,
+        sizeHero: 'auto', sizeLogo: 24, sizeFeatures: 19, sizeCta: 17, overlay: 54,
+      },
+    },
+    performer: {
+      story: {
+        hero: (city) => city === 'DC'
+          ? `High protein meals\nthrough text in DC`
+          : `High protein meals\nthrough text in ${city}`,
+        feat1: 'Text Based\nOrdering', feat2: 'Glass\nContainers', feat3: 'Macros\nDialed In',
+        cta: 'Join free (~20 sec)',
+        posLogo: 4, posHero: 15, posFeatures: 60, posCta: 73,
+        sizeHero: 'auto', sizeLogo: 34, sizeFeatures: 17, sizeCta: 15, overlay: 46,
+      },
+      feed: {
+        hero: (city) => city === 'DC'
+          ? `High protein meals\nby text in DC`
+          : `High protein meals\nby text in ${city}`,
+        feat1: 'Text Based\nOrdering', feat2: 'Glass\nContainers', feat3: 'Macros\nDialed In',
+        cta: 'Join free (~20 sec)',
+        posLogo: 3, posHero: 22, posFeatures: 68, posCta: 82,
+        sizeHero: 'auto', sizeLogo: 24, sizeFeatures: 19, sizeCta: 17, overlay: 54,
+      },
+    },
+  };
+
+  // ═══════════════════════════════════════════════════════
+  // DETERMINISTIC LAYOUT RULES (based on winning ad analysis + industry research)
+  // These produce layouts that match proven high-converting Instagram ads
+  // ═══════════════════════════════════════════════════════
+
+  // Word-count-based hero sizing — the core deterministic rule
+  // Calibrated against the winning ad (55-60 sizeHero for 6-word story headlines)
+  function computeHeroSize(heroText, format) {
+    const words = heroText.replace(/\n/g, ' ').split(/\s+/).filter(w => w.length > 0).length;
+    if (format === 'story') {
+      if (words <= 5) return 58;
+      if (words <= 6) return 54;
+      if (words <= 8) return 50;
+      return 46; // 9-10 words
+    } else { // feed — 500px container (440px text width), 2.16x export scale
+      // Target: MAX 2 lines of hero text — measured against actual serif font rendering
+      if (words <= 4) return 48;   // → 104px export — ultra-short (2 lines, bold)
+      if (words <= 5) return 46;   // → 99px export — short headlines (2 lines)
+      if (words <= 6) return 42;   // → 91px export — medium (2 lines)
+      if (words <= 8) return 38;   // → 82px export — longer (2 lines)
+      return 34;                    // → 73px export — longest headlines (2 lines)
+    }
+  }
+
+  // Default layout settings per format (calibrated to winning ad proportions)
+  const formatDefaults = {
+    story: {
+      posLogo: 4, posHero: 15, posFeatures: 60, posCta: 73,
+      sizeHero: 54, sizeLogo: 34, sizeFeatures: 17, sizeCta: 15, overlay: 46, bgPosY: 38,
+    },
+    feed: {
+      posLogo: 3, posHero: 22, posFeatures: 68, posCta: 82,
+      sizeHero: 60, sizeLogo: 24, sizeFeatures: 19, sizeCta: 17, overlay: 54, bgPosY: 38,
+    },
+  };
+
+  // ═══════════════════════════════════════════════════════
+  // PRESET LOOKUP WITH FALLBACK CHAIN
+  // 1. Per-image preset (creative-presets.json) — exact match
+  // 2. Per-image preset — same image/persona/format, other city
+  // 3. Baseline persona preset
+  // 4. Format defaults (ultimate fallback)
+  // ═══════════════════════════════════════════════════════
+  function getPresetForCreative(image, persona, format, city) {
+    const baseline = personas[persona] && personas[persona][format];
+
+    // 1. Try exact match in creative-presets.json
+    const exact = creativePresets?.images?.[image]?.[persona]?.[format]?.[city];
+    if (exact) {
+      console.log(`📍 Preset: ${image} → ${persona}/${format}/${city} (optimized, score: ${exact._score})`);
+      // v4: Use iterated layout values from presets — these are optimized per-image
+      const fallback = baseline || {};
+      return {
+        hero: exact.hero || (baseline ? baseline.hero(city) : ''),
+        feat1: exact.feat1 || (baseline ? baseline.feat1 : ''),
+        feat2: exact.feat2 || (baseline ? baseline.feat2 : ''),
+        feat3: exact.feat3 || (baseline ? baseline.feat3 : ''),
+        cta: exact.cta || (baseline ? baseline.cta : ''),
+        overlay: exact.overlay != null ? exact.overlay : (fallback.overlay || 42),
+        bgPosY: exact.bgPosY != null ? exact.bgPosY : 35,
+        posLogo: exact.posLogo != null ? exact.posLogo : (fallback.posLogo || 3),
+        posHero: exact.posHero != null ? exact.posHero : (fallback.posHero || 16),
+        posFeatures: exact.posFeatures != null ? exact.posFeatures : (fallback.posFeatures || 58),
+        posCta: exact.posCta != null ? exact.posCta : (fallback.posCta || 68),
+        sizeHero: exact.sizeHero != null ? exact.sizeHero : (fallback.sizeHero || 55),
+        sizeLogo: exact.sizeLogo != null ? exact.sizeLogo : (fallback.sizeLogo || 40),
+        sizeFeatures: exact.sizeFeatures != null ? exact.sizeFeatures : (fallback.sizeFeatures || 15),
+        sizeCta: exact.sizeCta != null ? exact.sizeCta : (fallback.sizeCta || 13),
+        _source: 'optimized',
+        _score: exact._score
+      };
+    }
+
+    // 2. Try same image/persona/format but different city
+    const formatPresets = creativePresets?.images?.[image]?.[persona]?.[format];
+    if (formatPresets) {
+      const otherCity = Object.keys(formatPresets)[0];
+      const other = formatPresets[otherCity];
+      if (other) {
+        console.log(`📍 Preset: ${image} → ${persona}/${format}/${otherCity} + hero for ${city}`);
+        // v4: Use iterated layout from other city (layout is image-specific, not city-specific)
+        const fallback = baseline || {};
+        return {
+          hero: baseline ? baseline.hero(city) : '',
+          feat1: other.feat1 || (baseline ? baseline.feat1 : ''),
+          feat2: other.feat2 || (baseline ? baseline.feat2 : ''),
+          feat3: other.feat3 || (baseline ? baseline.feat3 : ''),
+          cta: other.cta || (baseline ? baseline.cta : ''),
+          overlay: other.overlay != null ? other.overlay : (fallback.overlay || 42),
+          bgPosY: other.bgPosY != null ? other.bgPosY : 35,
+          posLogo: other.posLogo != null ? other.posLogo : (fallback.posLogo || 3),
+          posHero: other.posHero != null ? other.posHero : (fallback.posHero || 16),
+          posFeatures: other.posFeatures != null ? other.posFeatures : (fallback.posFeatures || 58),
+          posCta: other.posCta != null ? other.posCta : (fallback.posCta || 68),
+          sizeHero: other.sizeHero != null ? other.sizeHero : (fallback.sizeHero || 55),
+          sizeLogo: other.sizeLogo != null ? other.sizeLogo : (fallback.sizeLogo || 40),
+          sizeFeatures: other.sizeFeatures != null ? other.sizeFeatures : (fallback.sizeFeatures || 15),
+          sizeCta: other.sizeCta != null ? other.sizeCta : (fallback.sizeCta || 13),
+          _source: 'optimized-cross-city',
+          _score: other._score
+        };
+      }
+    }
+
+    // 3. Baseline persona preset
+    if (baseline) {
+      console.log(`📍 Preset: baseline → ${persona}/${format}`);
+      const heroText = baseline.hero(city);
+      const autoSize = baseline.sizeHero === 'auto' ? computeHeroSize(heroText, format) : baseline.sizeHero;
+      return {
+        hero: heroText,
+        feat1: baseline.feat1,
+        feat2: baseline.feat2,
+        feat3: baseline.feat3,
+        cta: baseline.cta,
+        posLogo: baseline.posLogo,
+        posHero: baseline.posHero,
+        posFeatures: baseline.posFeatures,
+        posCta: baseline.posCta,
+        sizeHero: autoSize,
+        sizeLogo: baseline.sizeLogo,
+        sizeFeatures: baseline.sizeFeatures,
+        sizeCta: baseline.sizeCta,
+        overlay: baseline.overlay,
+        bgPosY: 35,
+        _source: 'baseline',
+        _score: null
+      };
+    }
+
+    // 4. Format defaults
+    console.log(`📍 Preset: format defaults → ${format}`);
+    const fd = formatDefaults[format];
+    return { ...fd, bgPosY: 35, _source: 'default', _score: null };
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // SAFE ZONES (Instagram story)
+  // ═══════════════════════════════════════════════════════
+  const SAFE_ZONE_TOP_PCT = 13.02;
+  const SAFE_ZONE_BOTTOM_PCT = 17.71;
+
+  // ═══════════════════════════════════════════════════════
+  // EXPORT (in-browser download)
+  // ═══════════════════════════════════════════════════════
+  async function exportAdImage() {
+    const btn = document.getElementById('exportBtn');
+    const status = document.getElementById('exportStatus');
+    btn.disabled = true;
+    btn.textContent = '⏳ Rendering...';
+    status.style.display = 'block';
+    status.textContent = 'Rendering at full resolution...';
+
+    try {
+      const isStory = currentFormat === 'story';
+      const W = 1080;
+      const H = isStory ? 1920 : 1080;
+      const previewW = isStory ? 400 : 500;
+      const scale = W / previewW;
+
+      // Create high-res canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Get current settings
+      const bgPosY = parseFloat(document.getElementById('bgPosY').value);
+      const overlayVal = parseInt(document.getElementById('overlayOpacity').value);
+      const textColor = document.getElementById('colorText').value;
+      const ctaBgColor = document.getElementById('colorCtaBg').value;
+      const ctaTextColor = document.getElementById('colorCtaText').value;
+
+      const posLogo = parseFloat(document.getElementById('posLogo').value) / 100 * H;
+      const posHero = parseFloat(document.getElementById('posHero').value) / 100 * H;
+      const posFeatures = parseFloat(document.getElementById('posFeatures').value) / 100 * H;
+      const posCta = parseFloat(document.getElementById('posCta').value) / 100 * H;
+
+      const sizeLogo = parseFloat(document.getElementById('sizeLogo').value) * scale;
+      const sizeHero = parseFloat(document.getElementById('sizeHero').value) * scale;
+      const heroLineSpacing = parseFloat(document.getElementById('heroLineSpacing').value) / 100;
+      const sizeFeatures = parseFloat(document.getElementById('sizeFeatures').value) * scale;
+      const sizeCta = parseFloat(document.getElementById('sizeCta').value) * scale;
+
+      // 1. Draw background image at full resolution
+      const imageName = document.getElementById('selImage').value;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = `${imageDir}/${encodeURIComponent(imageName)}`;
+      });
+
+      // Calculate crop to match CSS background-position: center X%
+      const imgAspect = img.width / img.height;
+      const canvasAspect = W / H;
+      let srcX = 0, srcY = 0, srcW = img.width, srcH = img.height;
+
+      if (imgAspect > canvasAspect) {
+        // Image is wider — crop sides, position vertically
+        srcW = img.height * canvasAspect;
+        srcX = (img.width - srcW) / 2;
+        // bgPosY: 0=top, 50=center, 100=bottom
+        const maxOffsetY = img.height - srcW / canvasAspect;
+        srcY = maxOffsetY * (bgPosY / 100);
+        srcH = img.height - srcY;
+        if (srcH > srcW / canvasAspect) srcH = srcW / canvasAspect;
+      } else {
+        // Image is taller — crop top/bottom based on bgPosY
+        srcH = img.width / canvasAspect;
+        const maxOffsetY = img.height - srcH;
+        srcY = maxOffsetY * (bgPosY / 100);
+      }
+
+      ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, W, H);
+
+      // 2. Draw gradient overlay
+      const base = overlayVal / 100;
+      const topOp = Math.min(1, base + 0.15);
+      const midOp = Math.max(0, base - 0.1);
+      const botOp = Math.min(1, base + 0.1);
+      const gradient = ctx.createLinearGradient(0, 0, 0, H);
+      gradient.addColorStop(0, `rgba(0,0,0,${topOp})`);
+      gradient.addColorStop(0.4, `rgba(0,0,0,${midOp})`);
+      gradient.addColorStop(0.6, `rgba(0,0,0,${midOp})`);
+      gradient.addColorStop(1, `rgba(0,0,0,${botOp})`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3. Draw logo
+      const logoImg = new Image();
+      logoImg.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        logoImg.onload = resolve;
+        logoImg.onerror = reject;
+        logoImg.src = 'Havn Club Logo.png';
+      });
+      const logoH = sizeLogo * 2.5;
+      const logoW = sizeLogo * 4.5;
+      const logoX = (W - logoW) / 2;
+      ctx.drawImage(logoImg, logoX, posLogo, logoW, logoH);
+
+      // 4. Draw hero text
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.font = `italic bold ${sizeHero}px Georgia, "Playfair Display", serif`;
+      const heroText = document.getElementById('inputHero').value;
+      const heroLines = heroText.split('\n');
+      const heroLineHeight = sizeHero * heroLineSpacing;
+      let heroY = posHero;
+      for (const line of heroLines) {
+        // Word wrap if needed
+        const words = line.split(' ');
+        let currentLine = '';
+        for (const word of words) {
+          const testLine = currentLine ? currentLine + ' ' + word : word;
+          const metrics = ctx.measureText(testLine);
+          if (metrics.width > W * 0.88 && currentLine) {
+            ctx.fillText(currentLine, W / 2, heroY);
+            heroY += heroLineHeight;
+            currentLine = word;
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) {
+          ctx.fillText(currentLine, W / 2, heroY);
+          heroY += heroLineHeight;
+        }
+      }
+
+      // 5. Draw feature pills
+      ctx.font = `600 ${sizeFeatures}px "SF Pro Display", -apple-system, system-ui, sans-serif`;
+      const feat1 = document.getElementById('inputFeat1').value.replace(/\n/g, ' ');
+      const feat2 = document.getElementById('inputFeat2').value.replace(/\n/g, ' ');
+      const feat3 = document.getElementById('inputFeat3').value.replace(/\n/g, ' ');
+      const featureTexts = [feat1, feat2, feat3].filter(f => f);
+      const featureStr = featureTexts.join('  |  ');
+
+      // Measure and draw features centered
+      const featMetrics = ctx.measureText(featureStr);
+      const featX = W / 2;
+
+      // Draw each feature with separator
+      let featDrawX = featX - featMetrics.width / 2;
+      for (let i = 0; i < featureTexts.length; i++) {
+        const ft = featureTexts[i];
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'left';
+        ctx.fillText(ft, featDrawX, posFeatures);
+        featDrawX += ctx.measureText(ft).width;
+        if (i < featureTexts.length - 1) {
+          ctx.fillStyle = textColor;
+          ctx.fillText('  |  ', featDrawX, posFeatures);
+          featDrawX += ctx.measureText('  |  ').width;
+        }
+      }
+
+      // 6. Draw CTA button
+      ctx.font = `500 ${sizeCta}px "SF Pro Display", -apple-system, system-ui, sans-serif`;
+      const ctaText = document.getElementById('inputCta').value;
+      const ctaMetrics = ctx.measureText(ctaText);
+      const ctaPadX = sizeCta * 1.4;
+      const ctaPadY = sizeCta * 0.55;
+      const ctaW = ctaMetrics.width + ctaPadX * 2;
+      const ctaH = sizeCta + ctaPadY * 2;
+      const ctaX = (W - ctaW) / 2;
+      const ctaY = posCta;
+
+      // CTA background (rounded pill shape)
+      ctx.fillStyle = ctaBgColor;
+      const ctaRadius = ctaH / 2;
+      ctx.beginPath();
+      ctx.moveTo(ctaX + ctaRadius, ctaY);
+      ctx.lineTo(ctaX + ctaW - ctaRadius, ctaY);
+      ctx.arc(ctaX + ctaW - ctaRadius, ctaY + ctaRadius, ctaRadius, -Math.PI/2, Math.PI/2);
+      ctx.lineTo(ctaX + ctaRadius, ctaY + ctaH);
+      ctx.arc(ctaX + ctaRadius, ctaY + ctaRadius, ctaRadius, Math.PI/2, -Math.PI/2);
+      ctx.closePath();
+      ctx.fill();
+
+      // CTA text
+      ctx.fillStyle = ctaTextColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ctaText, W / 2, ctaY + ctaH / 2);
+
+      // Build filename
+      const persona = document.getElementById('selPersona').value;
+      const city = document.getElementById('selCity').value;
+      const imageBase = imageName.replace(/\.[^.]+$/, '');
+      const filename = `havn-${persona}-${currentFormat}-${city}-${imageBase}.png`;
+
+      // Download as PNG
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+
+      status.textContent = `✓ Downloaded: ${filename} (${W}×${H})`;
+      status.style.color = '#7ecf7e';
+    } catch (err) {
+      console.error('Export failed:', err);
+      // Fallback to html2canvas method
+      try {
+        status.textContent = 'Trying fallback export...';
+        const container = document.getElementById('adContainer');
+        const isStory = currentFormat === 'story';
+        const targetW = 1080;
+        const currentW = container.offsetWidth;
+        const scaleFactor = targetW / currentW;
+
+        // Hide UI elements
+        const safeTop = document.getElementById('safeTop');
+        const safeBottom = document.getElementById('safeBottom');
+        const badge = document.getElementById('formatBadge');
+        safeTop.style.display = 'none';
+        safeBottom.style.display = 'none';
+        badge.style.display = 'none';
+
+        const canvas = await html2canvas(container, {
+          scale: scaleFactor,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: null,
+          logging: false,
+        });
+
+        safeTop.style.display = '';
+        safeBottom.style.display = '';
+        badge.style.display = '';
+
+        const persona = document.getElementById('selPersona').value;
+        const city = document.getElementById('selCity').value;
+        const imageName = document.getElementById('selImage').value.replace(/\.[^.]+$/, '');
+        const filename = `havn-${persona}-${currentFormat}-${city}-${imageName}.png`;
+
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        status.textContent = `✓ Downloaded (fallback): ${filename}`;
+        status.style.color = '#7ecf7e';
+      } catch (fallbackErr) {
+        console.error('Fallback export also failed:', fallbackErr);
+        status.textContent = `✗ Export failed: ${err.message}`;
+        status.style.color = '#ff6b6b';
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⬇ Download Ad (1080px)';
+      setTimeout(() => { status.style.display = 'none'; status.style.color = '#aaa'; }, 5000);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // STATE
+  // ═══════════════════════════════════════════════════════
+  let currentFormat = 'story';
+
+  // ═══════════════════════════════════════════════════════
+  // PERSISTENT CACHE — saves your edits to localStorage (survives refresh)
+  // ═══════════════════════════════════════════════════════
+  const CACHE_STORAGE_KEY = 'havnAdBuilderCache';
+  let sessionCache = {};
+  let lastCacheKey = null;  // Track the key BEFORE any switch happens
+
+  // Load cache from localStorage on startup
+  function loadCacheFromStorage() {
+    try {
+      const stored = localStorage.getItem(CACHE_STORAGE_KEY);
+      if (stored) {
+        sessionCache = JSON.parse(stored);
+        console.log(`📂 Loaded ${Object.keys(sessionCache).length} cached edits from localStorage`);
+      }
+    } catch (e) {
+      console.warn('Could not load cache from localStorage:', e);
+      sessionCache = {};
+    }
+  }
+
+  // Save cache to localStorage
+  function saveCacheToStorage() {
+    try {
+      localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(sessionCache));
+    } catch (e) {
+      console.warn('Could not save cache to localStorage:', e);
+    }
+  }
+
+  function getCacheKey() {
+    const image = document.getElementById('selImage').value;
+    const persona = document.getElementById('selPersona').value;
+    const city = document.getElementById('selCity').value;
+    return `${image}|${persona}|${currentFormat}|${city}`;
+  }
+
+  function saveToCache() {
+    // Save using the LAST known key (before current switch changed dropdowns)
+    const key = lastCacheKey || getCacheKey();
+    if (!key || key.includes('||')) return; // Skip if invalid key
+
+    // Get current text values
+    const textContent = {
+      hero: document.getElementById('inputHero').value,
+      feat1: document.getElementById('inputFeat1').value,
+      feat2: document.getElementById('inputFeat2').value,
+      feat3: document.getElementById('inputFeat3').value,
+      cta: document.getElementById('inputCta').value
+    };
+
+    // Full settings for this format
+    const fullSettings = {
+      ...textContent,
+      posLogo: document.getElementById('posLogo').value,
+      posHero: document.getElementById('posHero').value,
+      posFeatures: document.getElementById('posFeatures').value,
+      posCta: document.getElementById('posCta').value,
+      sizeHero: document.getElementById('sizeHero').value,
+      heroLineSpacing: document.getElementById('heroLineSpacing').value,
+      sizeLogo: document.getElementById('sizeLogo').value,
+      sizeFeatures: document.getElementById('sizeFeatures').value,
+      featureSpacing: document.getElementById('featureSpacing').value,
+      sizeCta: document.getElementById('sizeCta').value,
+      overlay: document.getElementById('overlayOpacity').value,
+      bgPosY: document.getElementById('bgPosY').value,
+      textColor: document.getElementById('colorText').value,
+      ctaBgColor: document.getElementById('colorCtaBg').value,
+      ctaTextColor: document.getElementById('colorCtaText').value,
+      _source: 'session-edit',
+      _savedAt: new Date().toISOString()
+    };
+
+    sessionCache[key] = fullSettings;
+    console.log(`💾 Saved to cache: ${key}`);
+
+    // Also sync text content to the OTHER format (story ↔ feed)
+    const keyParts = key.split('|'); // image|persona|format|city
+    if (keyParts.length === 4) {
+      const otherFormat = keyParts[2] === 'story' ? 'feed' : 'story';
+      const otherKey = `${keyParts[0]}|${keyParts[1]}|${otherFormat}|${keyParts[3]}`;
+
+      // If the other format has cached settings, update just the text content
+      if (sessionCache[otherKey]) {
+        sessionCache[otherKey] = {
+          ...sessionCache[otherKey],
+          ...textContent,
+          _savedAt: new Date().toISOString()
+        };
+        console.log(`🔄 Synced text to: ${otherKey}`);
+      } else {
+        // Create a new cache entry for the other format with just text content
+        // (layout settings will come from presets when that format is loaded)
+        sessionCache[otherKey] = {
+          ...textContent,
+          _source: 'text-sync',
+          _savedAt: new Date().toISOString()
+        };
+        console.log(`🔄 Created text sync for: ${otherKey}`);
+      }
+    }
+
+    saveCacheToStorage(); // Persist to localStorage
+  }
+
+  function loadFromCache(key) {
+    if (sessionCache[key]) {
+      console.log(`📂 Loading from cache: ${key}`);
+      return sessionCache[key];
+    }
+    return null;
+  }
+
+  function hasCachedEdits(key) {
+    return !!sessionCache[key];
+  }
+
+  // Clear all cached edits (useful if you want to start fresh)
+  function clearCache() {
+    sessionCache = {};
+    localStorage.removeItem(CACHE_STORAGE_KEY);
+    console.log('🗑️ Cache cleared');
+  }
+
+  // Update lastCacheKey whenever the user interacts with the current creative
+  function updateLastCacheKey() {
+    lastCacheKey = getCacheKey();
+  }
+
+  function setFormat(fmt) {
+    // Save current state before switching (only if we have a valid lastCacheKey)
+    if (lastCacheKey) {
+      saveToCache();
+    }
+
+    currentFormat = fmt;
+    const container = document.getElementById('adContainer');
+    container.className = 'ad-container ' + fmt;
+    document.getElementById('btnStory').className = fmt === 'story' ? 'btn active' : 'btn';
+    document.getElementById('btnFeed').className = fmt === 'feed' ? 'btn active' : 'btn';
+    document.getElementById('formatBadge').textContent = fmt === 'story' ? 'Story 1080 \u00d7 1920' : 'Feed 1080 \u00d7 1080';
+
+    // Check if we have cached edits for this combo
+    const newKey = getCacheKey();
+    const cached = loadFromCache(newKey);
+
+    if (cached && cached._source === 'session-edit') {
+      // Full restore from session cache (has all settings)
+      applyCopy(cached);
+      applySettings(cached);
+      updatePresetIndicator({ _source: 'session-edit', _score: null });
+    } else {
+      // Apply preset for current combo (for layout settings)
+      const persona = document.getElementById('selPersona').value;
+      if (persona && personas[persona]) {
+        const image = document.getElementById('selImage').value;
+        const city = document.getElementById('selCity').value;
+        const preset = getPresetForCreative(image, persona, fmt, city);
+
+        // If we have text-sync cache, use that for text but preset for layout
+        if (cached && cached._source === 'text-sync') {
+          applyCopy(cached); // Apply synced text content
+          applySettings(preset); // Apply layout from preset
+          updatePresetIndicator({ _source: 'session-edit', _score: null });
+        } else {
+          applyCopy(preset);
+          applySettings(preset);
+          updatePresetIndicator(preset);
+        }
+      } else {
+        if (cached && cached._source === 'text-sync') {
+          applyCopy(cached);
+        }
+        applySettings(formatDefaults[fmt]);
+      }
+    }
+    updateSafeZones();
+    updateAd();
+    if (typeof refreshIterationHistory === 'function') refreshIterationHistory();
+    updateLastCacheKey(); // Track this as the current creative
+  }
+
+  function applySettings(s) {
+    document.getElementById('posLogo').value = s.posLogo;
+    document.getElementById('posHero').value = s.posHero;
+    document.getElementById('posFeatures').value = s.posFeatures;
+    document.getElementById('posCta').value = s.posCta;
+    // Handle 'auto' sizeHero — compute from hero text word count
+    let sizeHero = s.sizeHero;
+    if (sizeHero === 'auto' || sizeHero == null) {
+      const heroText = document.getElementById('inputHero').value || '';
+      sizeHero = computeHeroSize(heroText, currentFormat);
+    }
+    document.getElementById('sizeHero').value = sizeHero;
+    document.getElementById('sizeLogo').value = s.sizeLogo;
+    document.getElementById('sizeFeatures').value = s.sizeFeatures;
+    document.getElementById('sizeCta').value = s.sizeCta;
+    document.getElementById('overlayOpacity').value = s.overlay;
+    if (s.bgPosY != null) {
+      document.getElementById('bgPosY').value = s.bgPosY;
+    }
+    // Text color — restore if saved, otherwise keep default
+    if (s.textColor) {
+      document.getElementById('colorText').value = s.textColor;
+      document.getElementById('colorTextHex').value = s.textColor;
+    }
+    // CTA colors — restore if saved, otherwise keep default
+    if (s.ctaBgColor) {
+      document.getElementById('colorCtaBg').value = s.ctaBgColor;
+      document.getElementById('colorCtaBgHex').value = s.ctaBgColor;
+    }
+    if (s.ctaTextColor) {
+      document.getElementById('colorCtaText').value = s.ctaTextColor;
+      document.getElementById('colorCtaTextHex').value = s.ctaTextColor;
+    }
+    // Feature spacing — restore if saved
+    if (s.featureSpacing != null) {
+      document.getElementById('featureSpacing').value = s.featureSpacing;
+    }
+    // Hero line spacing — restore if saved, otherwise default to 100
+    if (s.heroLineSpacing != null) {
+      document.getElementById('heroLineSpacing').value = s.heroLineSpacing;
+    } else {
+      document.getElementById('heroLineSpacing').value = 100;
+    }
+  }
+
+  function applyCopy(preset) {
+    document.getElementById('inputHero').value = preset.hero || '';
+    document.getElementById('inputFeat1').value = preset.feat1 || '';
+    document.getElementById('inputFeat2').value = preset.feat2 || '';
+    document.getElementById('inputFeat3').value = preset.feat3 || '';
+    document.getElementById('inputCta').value = preset.cta || '';
+  }
+
+  function applyPersona() {
+    // Save current state before switching (only if we have a valid lastCacheKey)
+    if (lastCacheKey) {
+      saveToCache();
+    }
+
+    const persona = document.getElementById('selPersona').value;
+    const city = document.getElementById('selCity').value;
+    const image = document.getElementById('selImage').value;
+    if (!persona || !personas[persona]) return;
+
+    // Check if we have cached edits for this new combo
+    const newKey = getCacheKey();
+    const cached = loadFromCache(newKey);
+
+    if (cached && cached._source === 'session-edit') {
+      // Full restore from session cache
+      applyCopy(cached);
+      applySettings(cached);
+      updatePresetIndicator({ _source: 'session-edit', _score: null });
+    } else {
+      // Apply preset from file/baseline for layout
+      const preset = getPresetForCreative(image, persona, currentFormat, city);
+
+      if (cached && cached._source === 'text-sync') {
+        applyCopy(cached); // Apply synced text
+        applySettings(preset); // Apply layout from preset
+        updatePresetIndicator({ _source: 'session-edit', _score: null });
+      } else {
+        applyCopy(preset);
+        applySettings(preset);
+        updatePresetIndicator(preset);
+      }
+    }
+
+    updateAd();
+    if (typeof refreshIterationHistory === 'function') refreshIterationHistory();
+    updateLastCacheKey(); // Track this as the current creative
+  }
+
+  function updatePresetIndicator(preset) {
+    let indicator = document.getElementById('presetIndicator');
+    if (!indicator) {
+      indicator = document.createElement('div');
+      indicator.id = 'presetIndicator';
+      const personaGroup = document.getElementById('selPersona').closest('.control-row');
+      if (personaGroup) personaGroup.after(indicator);
+    }
+    if (preset._source === 'session-edit') {
+      indicator.className = 'preset-indicator session-edit';
+      indicator.innerHTML = `&#9998; Your edits (unsaved)`;
+    } else if (preset._source === 'optimized') {
+      indicator.className = 'preset-indicator optimized';
+      indicator.innerHTML = `&#10003; Optimized preset (score: ${preset._score}/100)`;
+    } else if (preset._source === 'optimized-cross-city') {
+      indicator.className = 'preset-indicator optimized';
+      indicator.innerHTML = `&#10003; Cross-city preset (score: ${preset._score}/100)`;
+    } else {
+      indicator.className = 'preset-indicator baseline';
+      indicator.innerHTML = `&#9679; Baseline preset — not yet iterated for this image`;
+    }
+  }
+
+  function updateImage() {
+    // Save current state before switching image (only if we have a valid lastCacheKey)
+    if (lastCacheKey) {
+      saveToCache();
+    }
+
+    const val = selImage.value;
+    const bg = document.getElementById('adBg');
+    if (val) {
+      bg.style.backgroundImage = `url("${imageDir}/${encodeURIComponent(val)}")`;
+    } else {
+      bg.style.backgroundImage = 'none';
+    }
+
+    // Check if we have cached edits for this new combo
+    const newKey = getCacheKey();
+    const cached = loadFromCache(newKey);
+
+    if (cached && cached._source === 'session-edit') {
+      // Full restore from session cache
+      applyCopy(cached);
+      applySettings(cached);
+      updatePresetIndicator({ _source: 'session-edit', _score: null });
+    } else {
+      // Load the preset for the new image
+      const persona = document.getElementById('selPersona').value;
+      if (persona && personas[persona]) {
+        const city = document.getElementById('selCity').value;
+        const preset = getPresetForCreative(val, persona, currentFormat, city);
+
+        if (cached && cached._source === 'text-sync') {
+          applyCopy(cached); // Apply synced text
+          applySettings(preset); // Apply layout from preset
+          updatePresetIndicator({ _source: 'session-edit', _score: null });
+        } else {
+          applyCopy(preset);
+          applySettings(preset);
+          updatePresetIndicator(preset);
+        }
+      }
+    }
+    updateAd();
+    updateLastCacheKey(); // Track this as the current creative
+  }
+
+  function syncColor(type) {
+    if (type === 'text') {
+      const hex = document.getElementById('colorTextHex').value;
+      if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        document.getElementById('colorText').value = hex;
+      }
+    } else if (type === 'ctaBg') {
+      const hex = document.getElementById('colorCtaBgHex').value;
+      if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        document.getElementById('colorCtaBg').value = hex;
+      }
+    } else if (type === 'ctaText') {
+      const hex = document.getElementById('colorCtaTextHex').value;
+      if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+        document.getElementById('colorCtaText').value = hex;
+      }
+    }
+    updateAd();
+  }
+
+  function toggleSafeZones() {
+    updateSafeZones();
+  }
+
+  function updateSafeZones() {
+    const show = document.getElementById('chkSafeZones').checked;
+    const topZone = document.getElementById('safeTop');
+    const botZone = document.getElementById('safeBottom');
+
+    if (show && currentFormat === 'story') {
+      topZone.classList.add('visible');
+      botZone.classList.add('visible');
+      topZone.style.height = SAFE_ZONE_TOP_PCT + '%';
+      botZone.style.height = SAFE_ZONE_BOTTOM_PCT + '%';
+    } else {
+      topZone.classList.remove('visible');
+      botZone.classList.remove('visible');
+    }
+  }
+
+  function updateAd() {
+    const textColor = document.getElementById('colorText').value;
+    document.getElementById('colorTextHex').value = textColor;
+    const ctaBgColor = document.getElementById('colorCtaBg').value;
+    document.getElementById('colorCtaBgHex').value = ctaBgColor;
+    const ctaTextColor = document.getElementById('colorCtaText').value;
+    document.getElementById('colorCtaTextHex').value = ctaTextColor;
+
+    // Background position
+    const bgPosY = document.getElementById('bgPosY').value;
+    document.getElementById('valBgPosY').textContent = bgPosY + '%';
+    document.getElementById('adBg').style.backgroundPosition = `center ${bgPosY}%`;
+
+    // Overlay (gradient)
+    const overlayVal = parseInt(document.getElementById('overlayOpacity').value);
+    const base = overlayVal / 100;
+    const topOp = Math.min(1, base + 0.15);
+    const midOp = Math.max(0, base - 0.1);
+    const botOp = Math.min(1, base + 0.1);
+    document.getElementById('adOverlay').style.background =
+      `linear-gradient(to bottom, rgba(0,0,0,${topOp}) 0%, rgba(0,0,0,${midOp}) 40%, rgba(0,0,0,${midOp}) 60%, rgba(0,0,0,${botOp}) 100%)`;
+    document.getElementById('valOverlay').textContent = overlayVal + '%';
+
+    // Positions
+    const posLogo = document.getElementById('posLogo').value;
+    const posHero = document.getElementById('posHero').value;
+    const posFeatures = document.getElementById('posFeatures').value;
+    const posCta = document.getElementById('posCta').value;
+
+    document.getElementById('valPosLogo').textContent = posLogo + '%';
+    document.getElementById('valPosHero').textContent = posHero + '%';
+    document.getElementById('valPosFeatures').textContent = posFeatures + '%';
+    document.getElementById('valPosCta').textContent = posCta + '%';
+
+    const logoEl = document.getElementById('adLogo');
+    logoEl.style.top = posLogo + '%';
+    logoEl.style.left = '50%';
+    logoEl.style.transform = 'translateX(-50%)';
+
+    document.getElementById('adHero').style.top = posHero + '%';
+    document.getElementById('adFeatures').style.top = posFeatures + '%';
+
+    const ctaEl = document.getElementById('adCta');
+    ctaEl.style.top = posCta + '%';
+    ctaEl.style.left = '50%';
+    ctaEl.style.transform = 'translateX(-50%)';
+
+    // Font sizes
+    const sizeLogo = document.getElementById('sizeLogo').value;
+    const sizeHero = document.getElementById('sizeHero').value;
+    const sizeFeatures = document.getElementById('sizeFeatures').value;
+    const sizeCta = document.getElementById('sizeCta').value;
+
+    document.getElementById('valSizeLogo').textContent = sizeLogo;
+    document.getElementById('valSizeHero').textContent = sizeHero;
+    document.getElementById('valSizeFeatures').textContent = sizeFeatures;
+    document.getElementById('valSizeCta').textContent = sizeCta;
+
+    logoEl.style.fontSize = sizeLogo + 'px';
+    logoEl.style.height = (sizeLogo * 2.5) + 'px';
+    logoEl.style.width = (sizeLogo * 4.5) + 'px';
+
+    document.getElementById('adHero').style.fontSize = sizeHero + 'px';
+    document.getElementById('adFeatures').style.fontSize = sizeFeatures + 'px';
+
+    // Hero line spacing
+    const heroLineSpacing = document.getElementById('heroLineSpacing').value;
+    document.getElementById('valHeroLineSpacing').textContent = heroLineSpacing + '%';
+    document.getElementById('adHero').style.lineHeight = (heroLineSpacing / 100).toFixed(2);
+
+    // Feature spacing
+    const featureSpacing = document.getElementById('featureSpacing').value;
+    document.getElementById('valFeatureSpacing').textContent = featureSpacing;
+    document.getElementById('adFeatures').style.gap = featureSpacing + 'px';
+
+    ctaEl.style.fontSize = sizeCta + 'px';
+    ctaEl.style.padding = `${Math.round(sizeCta * 0.55)}px ${Math.round(sizeCta * 1.4)}px`;
+
+    // Text color — apply to all text elements
+    document.getElementById('adHero').style.color = textColor;
+    document.getElementById('adFeatures').style.color = textColor;
+    ctaEl.style.backgroundColor = ctaBgColor;
+    ctaEl.style.color = ctaTextColor;
+    ctaEl.style.borderColor = ctaBgColor;
+
+    // Content
+    document.getElementById('adHero').innerText = document.getElementById('inputHero').value;
+    document.getElementById('feat1').innerText = document.getElementById('inputFeat1').value;
+    document.getElementById('feat2').innerText = document.getElementById('inputFeat2').value;
+    document.getElementById('feat3').innerText = document.getElementById('inputFeat3').value;
+    ctaEl.textContent = document.getElementById('inputCta').value;
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // INIT — Load presets and cache, then render
+  // ═══════════════════════════════════════════════════════
+  (async function init() {
+    await loadCreativePresets();
+    loadCacheFromStorage(); // Load any saved edits from localStorage
+
+    selImage.value = 'red-shopping-cart-concrete.png';
+    updateImage();
+    document.getElementById('selPersona').value = 'operator';
+    document.getElementById('selCity').value = 'San Diego';
+    setFormat('story');
+    applyPersona();
+
+    // Set the initial cache key after everything is loaded
+    updateLastCacheKey();
+  })();
+
+  // Also save before the user leaves the page
+  window.addEventListener('beforeunload', () => {
+    saveToCache(); // Save current state before leaving
+  });
+</script>
+</body>
+</html>
